@@ -33,7 +33,7 @@ pub fn parse(
 
     walker.expect(report, syntax::TokenKind::BraceOpen)?;
 
-    let mut fields = asm::parser::fields::parse(report, walker)?;
+    let mut fields = asm::parser::fields::parse(report, walker, &["fill"])?;
     
     let addr_unit = fields.extract_as_optional_expr(
         report,

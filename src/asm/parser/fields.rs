@@ -19,7 +19,8 @@ pub struct AstField
 
 pub fn parse(
     report: &mut diagn::Report,
-    walker: &mut syntax::Walker)
+    walker: &mut syntax::Walker,
+    flag_fields: &[&str])
     -> Result<AstFields, ()>
 {
     let mut fields = AstFields {
@@ -46,7 +47,12 @@ pub fn parse(
 
 
         let maybe_expr = {
-            if (deprecated_hash && !walker.next_linebreak().is_some()) ||
+            let is_inline_flag = flag_fields.contains(&name.as_str()) &&
+                matches!(
+                    walker.next_nth_useful_token(0).kind,
+                    syntax::TokenKind::Comma | syntax::TokenKind::BraceClose);
+
+            if (deprecated_hash && !is_inline_flag && walker.next_linebreak().is_none()) ||
                 walker.maybe_expect(syntax::TokenKind::Equal).is_some()
             {
                 let expr = expr::parse(report, walker)?;
